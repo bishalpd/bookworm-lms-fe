@@ -1,0 +1,249 @@
+.book-management .management-panel {
+  border-radius: 28px;
+}
+.book-management .management-table th {
+  width: auto;
+}
+.book-management .management-table th:first-child {
+  width: 9%;
+}
+.book-management .management-table th:nth-child(2) {
+  width: 24%;
+}
+.book-management .management-table th:nth-child(3) {
+  width: 18%;
+}
+.book-management .management-table th:nth-child(4) {
+  width: 13%;
+}
+.book-management .management-table th:nth-child(5) {
+  width: 12%;
+}
+.book-management .management-table th:nth-child(6) {
+  width: 13%;
+}
+.book-management .management-table th:last-child {
+  width: 11%;
+}
+.catalog-page .management-table th {
+  width: auto;
+}
+.catalog-page .management-table th:first-child {
+  width: 9%;
+}
+.catalog-page .management-table th:nth-child(2) {
+  width: 15%;
+}
+.catalog-page .management-table th:nth-child(3) {
+  width: 18%;
+}
+.catalog-page .management-table th:nth-child(4) {
+  width: 22%;
+}
+.catalog-page .management-table th:nth-child(5) {
+  width: 26%;
+}
+.catalog-page .management-table th:last-child {
+  width: 10%;
+}
+.catalog-toolbar > .search-input {
+  width: 220px;
+  flex: 0 0 220px;
+}
+.compact-book-modal.bookworm-modal .ant-modal-container {
+  padding: 20px !important;
+}
+.compact-book-modal .modal-heading {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+.compact-book-modal .modal-heading h2 {
+  font-size: 12px;
+}
+.compact-book-modal .modal-icon {
+  background: black;
+  color: white;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+.compact-book-modal .ant-modal-close {
+  top: 18px;
+  inset-inline-end: 16px;
+}
+.compact-book-modal .user-form > .ant-form-item,
+.compact-book-modal .paired-fields {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 10px;
+}
+.compact-book-modal .user-form .ant-form-item {
+  margin-bottom: 10px;
+}
+.compact-book-modal .user-form .ant-input,
+.compact-book-modal .ant-input-number {
+  min-height: 30px;
+}
+.compact-book-modal .modal-footer {
+  gap: 8px;
+  margin-top: 12px;
+}
+.compact-book-modal .modal-footer .ant-btn {
+  height: 32px;
+  font-size: 10px;
+}
+.book-view-modal.bookworm-modal .ant-modal-container {
+  padding: 20px !important;
+}
+.book-view-modal .modal-heading {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+}
+.book-view-modal .modal-icon {
+  width: 24px;
+  height: 24px;
+  background: black;
+  color: white;
+  font-size: 12px;
+}
+.book-view-modal .user-details {
+  padding: 0;
+  border: 0;
+}
+.book-view-modal .user-details dl > div {
+  display: block;
+  border: 0;
+  padding: 0 0 8px;
+}
+.book-view-modal .user-details dt {
+  color: #666;
+  font-size: 9px;
+}
+.book-view-modal .user-details dt:after {
+  content: "";
+}
+.book-view-modal .single-footer .ant-btn {
+  width: 100%;
+}
+.book-form .ant-input,
+.book-form .ant-input-number {
+  background: #f5f5f5;
+  border-color: #e8e8e8;
+  border-radius: 4px;
+}
+.catalog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.catalog-tabs {
+  display: flex;
+  gap: 8px;
+}
+.catalog-tabs .ant-btn {
+  min-width: 160px;
+  font-size: 11px;
+}
+.catalog-tabs .ant-btn-default {
+  background: #d4d4d4;
+  border-color: transparent;
+}
+.loan-modal .ant-modal-container {
+  padding: 20px !important;
+  box-shadow: none !important;
+}
+.loan-modal .ant-modal-header {
+  margin: 0;
+}
+.loan-modal .ant-modal-close {
+  width: 24px;
+  height: 24px;
+  top: 4px;
+  inset-inline-end: 4px;
+}
+.loan-details {
+  border: 1px solid #e8e8e8;
+  border-radius: 7px;
+  padding: 12px 20px 24px;
+  overflow-x: auto;
+}
+.loan-details table {
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  min-width: 460px;
+}
+.loan-details th {
+  font-weight: 500;
+  height: 36px;
+  border-bottom: 1px solid #e8e8e8;
+}
+.loan-details td {
+  height: 47px;
+}
+.loan-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  margin-top: 14px;
+}
+.loan-footer > .ant-btn {
+  width: 180px;
+}
+.loan-summary {
+  display: flex;
+  border: 1px solid #e8e8e8;
+  border-radius: 5px;
+  padding: 10px 14px;
+  gap: 16px;
+  font-size: 11px;
+}
+.loan-summary > div {
+  display: grid;
+  gap: 6px;
+  padding-right: 16px;
+  border-right: 1px solid #808080;
+  text-align: center;
+}
+.loan-summary strong {
+  font-size: 20px;
+  font-weight: 400;
+}
+.loan-summary dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.loan-summary dl div {
+  display: flex;
+  gap: 5px;
+}
+.loan-summary dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .catalog-toolbar > .search-input {
+    width: 100%;
+    flex-basis: auto;
+  }
+  .catalog-toolbar {
+    flex-direction: column;
+  }
+  .catalog-tabs {
+    width: 100%;
+  }
+  .catalog-tabs .ant-btn {
+    flex: 1;
+    min-width: 0;
+    font-size: 10px;
+  }
+  .loan-footer {
+    flex-wrap: wrap;
+  }
+  .loan-footer > .ant-btn {
+    width: 100%;
+  }
+}
