@@ -21,7 +21,7 @@ const password = z
   .min(1, "Enter a password")
   .min(8, "Use 8–128 characters")
   .max(128, "Use 8–128 characters");
-// UI/mock schemas only. No backend admin update endpoint is implied.
+// Matches the administrator create/update contract.
 export const createUserSchema = z.object({ name, email, username, password });
 export const updateUserSchema = z.object({
   name,

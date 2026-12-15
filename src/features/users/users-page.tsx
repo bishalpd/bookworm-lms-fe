@@ -1,4 +1,9 @@
 "use client";
+import { TablePagination } from "@/components/shared/table-pagination";
+import { useTablePage } from "@/features/shared/use-search";
+import { useSearch } from "@/features/shared/use-search";
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query/query-keys";
 import { useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Form, Input } from "antd";
 import {
@@ -14,7 +19,9 @@ import {
   SearchInput,
 } from "@/components/shared/ui";
 import { setMockFault } from "@/mocks/users";
-import { getErrorMessage } from "@/lib/http/http-error";
+import { useQueryScope } from "@/providers/QueryProvider";
+import { usersApi } from "@/services/users/users.api";
+import { HttpError, getErrorMessage } from "@/lib/http/http-error";
 import type { UserInput, UserView } from "./users.types";
 import { useUsers } from "./hooks/useUsers";
 import { useCreateUser } from "./hooks/useCreateUser";
@@ -26,12 +33,21 @@ import {
   userFieldRule,
 } from "./users.schemas";
 export function UsersPage() {
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("");
+  const scope = useQueryScope();
+  const { search, setSearch, term } = useSearch();
+  const tablePage = useTablePage(term);
   const [dialog, setDialog] = useState<
     "add" | "edit" | "view" | "delete" | null
   >(null);
   const [selected, setSelected] = useState<UserView | null>(null);
+  const detailQuery = useQuery({
+    queryKey: queryKeys.users.detail(scope, selected?.id ?? null),
+    queryFn: ({ signal }) => usersApi.detail(selected!.id, signal),
+    enabled: dialog === "view" && !!selected && scope.source === "live",
+    meta: { accountId: scope.userId },
+  });
+  const detailRecord = scope.source === "live" ? detailQuery.data : selected;
+  const detailLoading = scope.source === "live" && detailQuery.isPending;
   const [error, setError] = useState("");
   const [form] = Form.useForm<UserInput>();
   const { message } = App.useApp();
@@ -47,16 +63,16 @@ export function UsersPage() {
     );
     return () => setMockFault(null);
   }, []);
-  const query = useUsers({ search: filter });
+  const query = useUsers({
+    search: term,
+    page: tablePage.page,
+    pageSize: tablePage.pageSize,
+  });
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
   const pending =
     createUser.isPending || updateUser.isPending || deleteUser.isPending;
-  useEffect(() => {
-    const timer = setTimeout(() => setFilter(search.trim().toLowerCase()), 200);
-    return () => clearTimeout(timer);
-  }, [search]);
   const close = () => {
     if (submitting.current) return;
     setDialog(null);
@@ -78,6 +94,13 @@ export function UsersPage() {
       deleteUser.reset();
       submitting.current = false;
       setError(getErrorMessage(error));
+      if (error instanceof HttpError)
+        form.setFields(
+          error.fields.map((field) => ({
+            name: field.field.replace(/^body\./, "") as keyof UserInput,
+            errors: [field.message],
+          })),
+        );
     },
   };
   const open = (type: typeof dialog, user?: UserView) => {
@@ -154,6 +177,13 @@ export function UsersPage() {
           ))}
         </ManagementTable>
       )}
+      {scope.source === "live" && query.pageInfo && (
+        <TablePagination
+          {...tablePage}
+          total={query.pageInfo.total}
+          busy={query.isFetching}
+        />
+      )}
       <FormModal
         open={dialog === "add" || dialog === "edit"}
         title={dialog === "edit" ? "Update User" : "Add User"}
@@ -214,35 +244,44 @@ export function UsersPage() {
         </Form>
       </FormModal>
       <DetailModal open={dialog === "view"} onClose={close}>
-        {selected && (
-          <div className="user-details">
-            <dl>
-              <div>
-                <dt>User ID</dt>
-                <dd>{selected.id}</dd>
+        {detailQuery.isError ? (
+          <ErrorState
+            message={getErrorMessage(detailQuery.error)}
+            retry={() => void detailQuery.refetch()}
+          />
+        ) : detailLoading ? (
+          <LoadingState />
+        ) : (
+          detailRecord && (
+            <div className="user-details">
+              <dl>
+                <div>
+                  <dt>User ID</dt>
+                  <dd>{detailRecord.id}</dd>
+                </div>
+                <div>
+                  <dt>Name</dt>
+                  <dd>{detailRecord.name}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{detailRecord.email}</dd>
+                </div>
+                <div>
+                  <dt>Username</dt>
+                  <dd>{detailRecord.username}</dd>
+                </div>
+              </dl>
+              <div className="saved-by">
+                <span>Saved by :</span>
+                <p>
+                  {detailRecord.savedBy?.name ?? "Not available"}
+                  <br />
+                  {detailRecord.savedBy && `(${detailRecord.savedBy.role})`}
+                </p>
               </div>
-              <div>
-                <dt>Name</dt>
-                <dd>{selected.name}</dd>
-              </div>
-              <div>
-                <dt>Email</dt>
-                <dd>{selected.email}</dd>
-              </div>
-              <div>
-                <dt>Username</dt>
-                <dd>{selected.username}</dd>
-              </div>
-            </dl>
-            <div className="saved-by">
-              <span>Saved by :</span>
-              <p>
-                {selected.savedBy?.name ?? "Not available"}
-                <br />
-                {selected.savedBy && `(${selected.savedBy.role})`}
-              </p>
             </div>
-          </div>
+          )
         )}
       </DetailModal>
       <DeleteConfirmation

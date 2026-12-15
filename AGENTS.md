@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Persistent user preferences (2026-12-15)
+- Debounce every search using the shared 350 ms search hook (apply only after typing pauses; no leading request); keep typing immediate, cancel pending timers on unmount, and pass AbortSignal to API queries.
+- Paginate live tables through backend `page`/`page_size` requests and server totals. Never fetch all pages or slice a live dataset in the frontend. Reset to page 1 when search/page size changes and recover after deletion empties a page.
+- Do not change backend files. Modules without backend endpoints remain explicitly mocked/unavailable; wire their pagination when real endpoints exist.

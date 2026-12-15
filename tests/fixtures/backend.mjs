@@ -71,6 +71,8 @@ const statistics = {
   loginKeys: [],
   loginContentType: "",
 };
+const management = { users: new Map(), branches: new Map() };
+let managementId = 100;
 const server = createServer(async (request, response) => {
   response.setHeader("Content-Type", "application/json");
   const send = (status, message, data = null) =>
@@ -180,6 +182,92 @@ const server = createServer(async (request, response) => {
       is_verified: false,
       created_at: "2026-12-14T00:00:00Z",
     });
+    return;
+  }
+  const managementUrl = new URL(request.url, "http://127.0.0.1:8101");
+  const route = managementUrl.pathname.match(
+    /^\/api\/v1\/(users|branches)(?:\/(\d+))?$/,
+  );
+  if (route) {
+    const subject = verifyFixtureToken(
+      request.headers.authorization?.replace("Bearer ", ""),
+    );
+    if (subject !== "admin-reader") {
+      send(subject ? 403 : 401, "Forbidden");
+      return;
+    }
+    const [, module, rawId] = route;
+    const records = management[module];
+    const id = Number(rawId);
+    if (request.method === "GET" && !rawId) {
+      const search = (
+        managementUrl.searchParams.get("search") ?? ""
+      ).toLowerCase();
+      const items = [...records.values()].filter(
+        (row) =>
+          row.is_active &&
+          [row.id, row.name].some((value) =>
+            String(value).toLowerCase().includes(search),
+          ),
+      );
+      const page = Number(managementUrl.searchParams.get("page") ?? 1);
+      const pageSize = Number(
+        managementUrl.searchParams.get("page_size") ?? 10,
+      );
+      send(200, "OK", {
+        items: items.slice((page - 1) * pageSize, page * pageSize),
+        total: items.length,
+        page,
+        page_size: 1,
+        total_pages: items.length,
+      });
+      return;
+    }
+    if (rawId && !records.has(id)) {
+      send(404, "Not found");
+      return;
+    }
+    if (request.method === "GET") {
+      send(200, "OK", {
+        ...records.get(id),
+        hashed_password: "must-be-stripped",
+      });
+      return;
+    }
+    if (request.method === "DELETE") {
+      records.get(id).is_active = false;
+      send(200, "Deleted");
+      return;
+    }
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    const input = JSON.parse(body);
+    if (
+      [...records.values()].some(
+        (row) => row.id !== id && row.name === input.name,
+      )
+    ) {
+      send(409, "Name already exists");
+      return;
+    }
+    const { password, ...safe } = input;
+    if (request.method === "PATCH" && password === "") {
+      send(422, "Blank password sent");
+      return;
+    }
+    const record = {
+      ...(records.get(id) ?? {}),
+      ...safe,
+      id: rawId ? id : ++managementId,
+      is_active: true,
+      is_verified: false,
+      role: { id: 2, name: "member" },
+      creator: { id: 1, name: "Alex Morgan", role: { id: 1, name: "admin" } },
+      created_at: "2026-12-15T00:00:00Z",
+      updated_at: "2026-12-15T00:00:00Z",
+    };
+    records.set(record.id, record);
+    send(request.method === "POST" ? 201 : 200, "Saved", record);
     return;
   }
   if (request.url !== "/api/v1/auth/me") {

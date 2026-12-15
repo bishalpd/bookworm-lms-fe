@@ -22,7 +22,8 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         BOOKWORM_TEST_SERVER: "1",
-        BOOKWORM_DATA_MODE: "live",
+        BOOKWORM_DATA_MODE:
+          process.env.BOOKWORM_E2E_LIVE === "1" ? "live" : "mock",
         BACKEND_API_URL: "http://127.0.0.1:8101",
       },
     },

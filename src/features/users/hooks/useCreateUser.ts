@@ -1,4 +1,5 @@
 "use client";
+import { usersApi } from "@/services/users/users.api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query/query-keys";
 import { useQueryScope } from "@/providers/QueryProvider";
@@ -13,6 +14,7 @@ export function useCreateUser() {
     mutationKey: queryKeys.users.mutation(scope, "create"),
     meta: { accountId: scope.userId },
     mutationFn: async (values: UserInput) => {
+      if (scope.source === "live") return usersApi.create(values);
       requireMockUserAccess(scope);
       return mockUsers.save(values);
     },

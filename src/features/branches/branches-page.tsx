@@ -1,26 +1,31 @@
 "use client";
-import { z } from "zod";
 import { ManagementScreen } from "@/features/shared/management-screen";
 import { useBranches } from "./hooks/useBranches";
-const required = (label: string) =>
-  z
-    .string({ error: `Enter ${label.toLowerCase()}` })
-    .trim()
-    .min(1, `Enter ${label.toLowerCase()}`)
-    .max(200);
-export const branchSchema = z.object({
-  name: required("Name"),
-  contactNo: required("Contact number").regex(
-    /^[+\d][\d ()-]{5,24}$/,
-    "Enter a valid contact number",
-  ),
-  location: required("Location"),
-});
+import { useTablePage } from "@/features/shared/use-search";
+import { useState } from "react";
+import { branchInputSchema } from "@/services/management/contracts";
+import { branchesApi } from "@/services/branches/branches.api";
+import { useQueryScope } from "@/providers/QueryProvider";
+export const branchSchema = branchInputSchema;
 export function BranchesPage() {
-  const { query, mutation } = useBranches();
+  const [search, setSearch] = useState("");
+  const scope = useQueryScope();
+  const tablePage = useTablePage(search);
+  const { query, mutation, pageInfo } = useBranches(
+    search,
+    tablePage.page,
+    tablePage.pageSize,
+  );
   return (
     <ManagementScreen
       noun="Branch"
+      pagination={
+        scope.source === "live" && pageInfo
+          ? { ...tablePage, total: pageInfo.total, busy: query.isFetching }
+          : undefined
+      }
+      onSearch={scope.source === "live" ? setSearch : undefined}
+      loadDetail={scope.source === "live" ? branchesApi.detail : undefined}
       query={query}
       mutation={mutation}
       schema={branchSchema}

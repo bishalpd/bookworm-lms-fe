@@ -1,4 +1,5 @@
 "use client";
+import { useSearch } from "@/features/shared/use-search";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Alert, App, Button } from "antd";
@@ -19,7 +20,7 @@ import {
 } from "./hooks/useMemberLibrary";
 import type { MemberLoan, MemberTab } from "./member.types";
 export function MemberCatalog({ tab }: { tab: MemberTab }) {
-  const [search, setSearch] = useState("");
+  const { search, setSearch, term } = useSearch();
   const [selected, setSelected] = useState<MemberLoan | null>(null);
   const [error, setError] = useState("");
   const locked = useRef(false);
@@ -31,7 +32,7 @@ export function MemberCatalog({ tab }: { tab: MemberTab }) {
     (loan) =>
       loan.userId === scope.userId &&
       loan.status === tab &&
-      String(loan.id).includes(search.trim()),
+      String(loan.id).includes(term.trim()),
   );
   const close = () => {
     if (!locked.current) {

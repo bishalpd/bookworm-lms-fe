@@ -11,24 +11,14 @@ export default async function AdminLayout({
 }) {
   const user = await requireRole("admin");
   const preview =
-    process.env.BOOKWORM_DATA_MODE === "live" &&
+    process.env.BOOKWORM_DATA_MODE === "mock" &&
     process.env.NODE_ENV !== "production";
   const state = await prefetchCurrentUser(user.id);
   return (
     <HydrationBoundary state={state}>
       <QueryScopeProvider userId={user.id} source={preview ? "mock" : "live"}>
         <AdminShell user={user} preview={preview}>
-          {preview ? (
-            children
-          ) : (
-            <section className="mode-required">
-              <h1>Administrator APIs unavailable</h1>
-              <p>
-                Your session is verified. Live dashboard and User Management
-                data require backend APIs that are not implemented yet.
-              </p>
-            </section>
-          )}
+          {children}
         </AdminShell>
       </QueryScopeProvider>
     </HydrationBoundary>

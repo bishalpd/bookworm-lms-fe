@@ -5,5 +5,5 @@ export interface BranchInput {
 }
 export interface Branch extends BranchInput {
   id: number;
-  savedBy: { name: string; role: string };
+  savedBy?: { name: string; role: string };
 }

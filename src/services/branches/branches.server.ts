@@ -1,3 +1,2 @@
-import "server-only";
-// No live service functions: branches endpoints are not implemented by the backend.
-export {};
+// Verified /api/v1/branches operations are implemented by the shared management handler.
+export { managementRoute } from "@/services/management/management.server";

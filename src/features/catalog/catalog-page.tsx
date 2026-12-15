@@ -1,4 +1,5 @@
 "use client";
+import { useSearch } from "@/features/shared/use-search";
 import "@/features/shared/library.css";
 import { useState } from "react";
 import { Button, Modal, Tooltip } from "antd";
@@ -20,9 +21,9 @@ import {
 export function CatalogPage() {
   const tab = useAppStore((state) => state.catalogTab);
   const setTab = useAppStore((state) => state.setCatalogTab);
-  const [search, setSearch] = useState("");
+  const { search, setSearch, term } = useSearch();
   const [selected, setSelected] = useState<Loan | null>(null);
-  const query = useCatalog(tab, search);
+  const query = useCatalog(tab, term);
   const rows = query.data ?? [];
   return (
     <section className="catalog-page" aria-label="Administrator catalog">

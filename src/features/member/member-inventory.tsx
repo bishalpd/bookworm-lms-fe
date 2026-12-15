@@ -1,4 +1,5 @@
 "use client";
+import { useSearch } from "@/features/shared/use-search";
 import { useRef, useState } from "react";
 import { Alert, App, Button, Checkbox } from "antd";
 import { ShoppingFilled } from "@ant-design/icons";
@@ -20,7 +21,7 @@ import {
   useMemberLibraryMutation,
 } from "./hooks/useMemberLibrary";
 export function MemberInventory() {
-  const [search, setSearch] = useState("");
+  const { search, setSearch, term } = useSearch();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const locked = useRef(false);
@@ -38,7 +39,7 @@ export function MemberInventory() {
   );
   const rows = (query.data?.inventory ?? []).filter((book) =>
     [book.id, book.type].some((value) =>
-      String(value).toLowerCase().includes(search.trim().toLowerCase()),
+      String(value).toLowerCase().includes(term.trim().toLowerCase()),
     ),
   );
   const close = () => {

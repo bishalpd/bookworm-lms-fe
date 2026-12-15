@@ -1,6 +1,14 @@
 "use client";
+import {
+  TablePagination,
+  type TablePaginationProps,
+} from "@/components/shared/table-pagination";
+import { useSearch } from "@/features/shared/use-search";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryScope } from "@/providers/QueryProvider";
+import { queryKeys } from "@/lib/query/query-keys";
 import "./library.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Form, Input, InputNumber } from "antd";
 import { z } from "zod";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
@@ -16,14 +24,14 @@ import {
   RowActions,
   SearchInput,
 } from "@/components/shared/ui";
-import { getErrorMessage } from "@/lib/http/http-error";
+import { HttpError, getErrorMessage } from "@/lib/http/http-error";
 export interface ManagementField {
   name: string;
   label: string;
   kind?: "number" | "textarea";
   paired?: boolean;
 }
-type RecordView = { id: number; savedBy: { name: string; role: string } };
+type RecordView = { id: number; savedBy?: { name: string; role: string } };
 export function ManagementScreen<
   T extends RecordView & Input,
   Input extends { name: string },
@@ -36,12 +44,18 @@ export function ManagementScreen<
   mutation,
   searchFields,
   rounded = false,
+  onSearch,
+  loadDetail,
+  pagination,
 }: {
   noun: "Book" | "Branch";
   fields: ManagementField[];
   columns: { key: keyof T; label: string }[];
   schema: z.ZodType<Input>;
-  query: UseQueryResult<T[], Error>;
+  query: Pick<
+    UseQueryResult<T[], Error>,
+    "data" | "isPending" | "isError" | "error"
+  > & { refetch: () => unknown };
   mutation: UseMutationResult<
     T[],
     Error,
@@ -49,12 +63,30 @@ export function ManagementScreen<
   >;
   searchFields: (keyof T)[];
   rounded?: boolean;
+  onSearch?: (search: string) => void;
+  pagination?: TablePaginationProps;
+  loadDetail?: (id: number, signal?: AbortSignal) => Promise<T>;
 }) {
-  const [search, setSearch] = useState("");
+  const { search, setSearch, term } = useSearch();
+  useEffect(() => {
+    onSearch?.(term);
+  }, [term, onSearch]);
   const [dialog, setDialog] = useState<
     "add" | "edit" | "view" | "delete" | null
   >(null);
   const [selected, setSelected] = useState<T | null>(null);
+  const scope = useQueryScope();
+  const detailQuery = useQuery({
+    queryKey: queryKeys[noun === "Branch" ? "branches" : "books"].detail(
+      scope,
+      selected?.id ?? null,
+    ),
+    queryFn: ({ signal }) => loadDetail!(selected!.id, signal),
+    enabled: dialog === "view" && !!selected && !!loadDetail,
+    meta: { accountId: scope.userId },
+  });
+  const detailRecord = loadDetail ? detailQuery.data : selected;
+  const detailLoading = !!loadDetail && detailQuery.isPending;
   const [error, setError] = useState("");
   const [form] = Form.useForm();
   const busy = useRef(false);
@@ -85,15 +117,26 @@ export function ManagementScreen<
       onError: (error) => {
         busy.current = false;
         setError(getErrorMessage(error));
+        if (error instanceof HttpError)
+          form.setFields(
+            error.fields.map((field) => ({
+              name: field.field
+                .replace(/^body\./, "")
+                .replace(/^contact_no$/, "contactNo"),
+              errors: [field.message],
+            })),
+          );
         mutation.reset();
       },
     });
   };
-  const rows = (query.data ?? []).filter((row) =>
-    [row.id, ...searchFields.map((key) => row[key])].some((value) =>
-      String(value).toLowerCase().includes(search.trim().toLowerCase()),
-    ),
-  );
+  const rows = onSearch
+    ? (query.data ?? [])
+    : (query.data ?? []).filter((row) =>
+        [row.id, ...searchFields.map((key) => row[key])].some((value) =>
+          String(value).toLowerCase().includes(term.trim().toLowerCase()),
+        ),
+      );
   const renderField = (field: ManagementField) => (
     <Form.Item
       key={field.name}
@@ -170,6 +213,7 @@ export function ManagementScreen<
           ))}
         </ManagementTable>
       )}
+      {pagination && <TablePagination {...pagination} />}
       <FormModal
         forceRender
         width={noun === "Book" ? 280 : 470}
@@ -228,30 +272,40 @@ export function ManagementScreen<
         title={`View ${noun}`}
         onClose={close}
       >
-        {selected && (
-          <div className="user-details">
-            <dl>
-              <div>
-                <dt>{noun} ID</dt>
-                <dd>{selected.id}</dd>
+        {detailQuery.isError ? (
+          <ErrorState
+            message={getErrorMessage(detailQuery.error)}
+            retry={() => void detailQuery.refetch()}
+          />
+        ) : detailLoading ? (
+          <LoadingState />
+        ) : (
+          detailRecord && (
+            <div className="user-details">
+              <dl>
+                <div>
+                  <dt>{noun} ID</dt>
+                  <dd>{detailRecord.id}</dd>
+                </div>
+                {fields
+                  .filter((field) => field.name !== "quantity")
+                  .map((field) => (
+                    <div key={field.name}>
+                      <dt>{field.label}</dt>
+                      <dd>{String(detailRecord[field.name as keyof T])}</dd>
+                    </div>
+                  ))}
+              </dl>
+              <div className="saved-by">
+                <span>Saved by :</span>
+                <p>
+                  {detailRecord.savedBy?.name ?? "Not available"}
+                  <br />
+                  {detailRecord.savedBy && `(${detailRecord.savedBy.role})`}
+                </p>
               </div>
-              {fields
-                .filter((field) => field.name !== "quantity")
-                .map((field) => (
-                  <div key={field.name}>
-                    <dt>{field.label}</dt>
-                    <dd>{String(selected[field.name as keyof T])}</dd>
-                  </div>
-                ))}
-            </dl>
-            <div className="saved-by">
-              <span>Saved by :</span>
-              <p>
-                {selected.savedBy.name}
-                <br />({selected.savedBy.role})
-              </p>
             </div>
-          </div>
+          )
         )}
       </DetailModal>
       <DeleteConfirmation

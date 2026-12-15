@@ -12,7 +12,7 @@ export default async function MemberLayout({
   const user = await requireRole("member");
   const state = await prefetchCurrentUser(user.id);
   const preview =
-    process.env.BOOKWORM_DATA_MODE === "live" &&
+    process.env.BOOKWORM_DATA_MODE === "mock" &&
     process.env.NODE_ENV !== "production";
   return (
     <HydrationBoundary state={state}>
