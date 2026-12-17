@@ -7,6 +7,10 @@ import {
   SyncOutlined,
 } from "@ant-design/icons";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { useQueryScope } from "@/providers/QueryProvider";
+import { useAdminDashboard } from "./use-admin-dashboard";
+import { ErrorState, LoadingState } from "@/components/shared/ui";
+import { getErrorMessage } from "@/lib/http/http-error";
 import { useUsers } from "@/features/users/hooks/useUsers";
 export function StatCard({
   icon,
@@ -96,11 +100,13 @@ function ListRow({
   name,
   detail,
   active = false,
+  status,
 }: {
   icon: React.ReactNode;
   name: string;
   detail: string;
   active?: boolean;
+  status?: boolean;
 }) {
   return (
     <div className={`dashboard-row ${active ? "admin-row" : ""}`}>
@@ -108,7 +114,11 @@ function ListRow({
       <div className="list-copy">
         <strong>{name}</strong>
         <small>{detail}</small>
-        {active && <span className="active-state">● Active</span>}
+        {(active || status !== undefined) && (
+          <span className="active-state">
+            {status === false ? "Inactive" : "Active"}
+          </span>
+        )}
       </div>
       <span
         className="trailing-icon"
@@ -119,7 +129,7 @@ function ListRow({
     </div>
   );
 }
-export function Dashboard() {
+function MockDashboard() {
   const users = useUsers();
   return (
     <div className="dashboard-grid">
@@ -180,6 +190,109 @@ export function Dashboard() {
                 detail={`Branch ID : ${i + 1}`}
               />
             ),
+          )}
+        </DashboardListCard>
+      </div>
+    </div>
+  );
+}
+
+export function Dashboard() {
+  const scope = useQueryScope();
+  return scope.source === "live" ? (
+    <LiveDashboard key={scope.userId} />
+  ) : (
+    <MockDashboard />
+  );
+}
+function LiveDashboard() {
+  const query = useAdminDashboard();
+  if (query.isPending) return <LoadingState />;
+  if (query.isError)
+    return (
+      <ErrorState
+        message={getErrorMessage(query.error)}
+        retry={() => void query.refetch()}
+      />
+    );
+  const {
+    summary,
+    borrowing_statistics: stats,
+    admins,
+    overdue_borrowers,
+    branches,
+  } = query.data;
+  return (
+    <div className="dashboard-grid">
+      <h1 className="sr-only">Admin Dashboard</h1>
+      <BorrowReturnPie
+        borrowed={stats.currently_borrowed_books}
+        returned={stats.total_returned_books}
+        borrowedLabel="Currently Borrowed Books"
+        showValues
+      />
+      <div className="dashboard-middle">
+        <div className="stat-stack">
+          <StatCard
+            icon={<UserOutlined />}
+            value={String(summary.total_users)}
+            label="Total User Base"
+          />
+          <StatCard
+            icon={<ReadFilled />}
+            value={String(summary.total_books)}
+            label="Total Book Count"
+          />
+          <StatCard
+            icon={<BankFilled />}
+            value={String(summary.total_branches)}
+            label="Branch Count"
+          />
+        </div>
+        <DashboardListCard title="BookWorm Admins">
+          {admins.length ? (
+            admins.map((admin) => (
+              <ListRow
+                key={admin.id}
+                icon={<SafetyCertificateFilled />}
+                name={admin.name}
+                detail={`Admin ID : ${admin.id}`}
+                active
+                status={admin.is_active}
+              />
+            ))
+          ) : (
+            <p>No administrators found.</p>
+          )}
+        </DashboardListCard>
+      </div>
+      <div className="dashboard-right">
+        <DashboardListCard title="Overdue Borrowers">
+          {overdue_borrowers.length ? (
+            overdue_borrowers.map((loan) => (
+              <ListRow
+                key={loan.borrowing_id}
+                icon={<UserOutlined />}
+                name={loan.member_name}
+                detail={`Borrowed ID : ${loan.borrowing_number}`}
+              />
+            ))
+          ) : (
+            <p>No overdue borrowers.</p>
+          )}
+        </DashboardListCard>
+        <DashboardListCard title="Branch Network">
+          {branches.length ? (
+            branches.map((branch) => (
+              <ListRow
+                key={branch.id}
+                icon={<BankFilled />}
+                name={branch.name}
+                detail={`Branch ID : ${branch.id}`}
+              />
+            ))
+          ) : (
+            <p>No branches found.</p>
           )}
         </DashboardListCard>
       </div>

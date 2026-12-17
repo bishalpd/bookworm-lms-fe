@@ -1,4 +1,6 @@
 "use client";
+import { useQueryScope } from "@/providers/QueryProvider";
+import { LiveCatalogPage } from "./live-catalog-page";
 import { useSearch } from "@/features/shared/use-search";
 import "@/features/shared/library.css";
 import { useState } from "react";
@@ -19,6 +21,14 @@ import {
   LoanSummary,
 } from "@/components/shared/loan-details";
 export function CatalogPage() {
+  const scope = useQueryScope();
+  return scope.source === "live" ? (
+    <LiveCatalogPage key={scope.userId} />
+  ) : (
+    <MockCatalogPage />
+  );
+}
+function MockCatalogPage() {
   const tab = useAppStore((state) => state.catalogTab);
   const setTab = useAppStore((state) => state.setCatalogTab);
   const { search, setSearch, term } = useSearch();

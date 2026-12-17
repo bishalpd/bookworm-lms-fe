@@ -166,3 +166,7 @@ export function dashboardFor(memberId) {
       : 0,
   };
 }
+
+export function catalogRecords() {
+  return [...loans.values()];
+}

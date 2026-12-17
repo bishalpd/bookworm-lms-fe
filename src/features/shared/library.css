@@ -247,3 +247,32 @@
     width: 100%;
   }
 }
+
+.admin-catalog-record-meta {
+  color: #666;
+  font-size: 12px;
+  margin: 0 0 14px;
+}
+.admin-catalog-modal .loan-details {
+  max-height: 55vh;
+  min-height: 180px;
+}
+.admin-catalog-modal .loan-details td {
+  position: relative;
+  padding: 8px;
+}
+.admin-catalog-modal .loan-summary {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .admin-catalog-modal .loan-summary {
+    flex-wrap: wrap;
+  }
+  .admin-catalog-modal .loan-summary > div {
+    border-right: 0;
+  }
+  .live-admin-catalog nav .ant-pagination {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}

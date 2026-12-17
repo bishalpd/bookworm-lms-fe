@@ -1,4 +1,6 @@
+import { handleAdminDashboard } from "./admin-dashboard.mjs";
 // Isolated auth-contract fixture. Never uses real FastAPI credentials or records.
+import { handleAdminCatalog } from "./admin-catalog.mjs";
 import { handleMemberDashboard } from "./member-dashboard.mjs";
 import { handleMemberCatalog } from "./member-catalog.mjs";
 import { handleMemberInventory } from "./member-inventory.mjs";
@@ -188,6 +190,8 @@ const server = createServer(async (request, response) => {
     });
     return;
   }
+  if (handleAdminDashboard(request, send)) return;
+  if (handleAdminCatalog(request, send)) return;
   if (handleMemberDashboard(request, send)) return;
   if (await handleMemberCatalog(request, send)) return;
   if (await handleMemberInventory(request, send)) return;
