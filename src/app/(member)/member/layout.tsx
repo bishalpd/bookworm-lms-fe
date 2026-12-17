@@ -18,17 +18,7 @@ export default async function MemberLayout({
     <HydrationBoundary state={state}>
       <QueryScopeProvider userId={user.id} source={preview ? "mock" : "live"}>
         <MemberShell user={user} preview={preview}>
-          {preview ? (
-            children
-          ) : (
-            <section className="mode-required">
-              <h1>Member APIs unavailable</h1>
-              <p>
-                Your session is verified. Library data requires backend APIs
-                that are not implemented yet.
-              </p>
-            </section>
-          )}
+          {children}
         </MemberShell>
       </QueryScopeProvider>
     </HydrationBoundary>

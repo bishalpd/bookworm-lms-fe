@@ -8,7 +8,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useQueryScope } from "@/providers/QueryProvider";
 import { queryKeys } from "@/lib/query/query-keys";
 import "./library.css";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Alert, App, Button, Form, Input, InputNumber } from "antd";
 import { z } from "zod";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
@@ -30,6 +36,8 @@ export interface ManagementField {
   label: string;
   kind?: "number" | "textarea";
   paired?: boolean;
+  control?: ReactElement;
+  detailKey?: string;
 }
 type RecordView = { id: number; savedBy?: { name: string; role: string } };
 export function ManagementScreen<
@@ -47,6 +55,7 @@ export function ManagementScreen<
   onSearch,
   loadDetail,
   pagination,
+  formNote,
 }: {
   noun: "Book" | "Branch";
   fields: ManagementField[];
@@ -65,6 +74,7 @@ export function ManagementScreen<
   rounded?: boolean;
   onSearch?: (search: string) => void;
   pagination?: TablePaginationProps;
+  formNote?: ReactNode;
   loadDetail?: (id: number, signal?: AbortSignal) => Promise<T>;
 }) {
   const { search, setSearch, term } = useSearch();
@@ -122,7 +132,9 @@ export function ManagementScreen<
             error.fields.map((field) => ({
               name: field.field
                 .replace(/^body\./, "")
-                .replace(/^contact_no$/, "contactNo"),
+                .replace(/^contact_no$/, "contactNo")
+                .replace(/^author_id$/, "authorId")
+                .replace(/^category_id$/, "categoryId"),
               errors: [field.message],
             })),
           );
@@ -157,18 +169,19 @@ export function ManagementScreen<
         },
       ]}
     >
-      {field.kind === "number" ? (
-        <InputNumber
-          min={1}
-          precision={0}
-          placeholder={field.label}
-          style={{ width: "100%" }}
-        />
-      ) : field.kind === "textarea" ? (
-        <Input.TextArea rows={3} placeholder={field.label} />
-      ) : (
-        <Input placeholder={field.label} />
-      )}
+      {field.control ??
+        (field.kind === "number" ? (
+          <InputNumber
+            min={1}
+            precision={0}
+            placeholder={field.label}
+            style={{ width: "100%" }}
+          />
+        ) : field.kind === "textarea" ? (
+          <Input.TextArea rows={3} placeholder={field.label} />
+        ) : (
+          <Input placeholder={field.label} />
+        ))}
     </Form.Item>
   );
   const paired = fields.filter((field) => field.paired);
@@ -249,6 +262,7 @@ export function ManagementScreen<
             <div className="paired-fields">{paired.map(renderField)}</div>
           )}
           {fields.filter((field) => field.kind === "textarea").map(renderField)}
+          {formNote}
           {error && <Alert type="error" title={error} />}
           <div className="modal-footer">
             <Button disabled={mutation.isPending} onClick={close}>
@@ -292,7 +306,13 @@ export function ManagementScreen<
                   .map((field) => (
                     <div key={field.name}>
                       <dt>{field.label}</dt>
-                      <dd>{String(detailRecord[field.name as keyof T])}</dd>
+                      <dd>
+                        {String(
+                          detailRecord[
+                            (field.detailKey ?? field.name) as keyof T
+                          ],
+                        )}
+                      </dd>
                     </div>
                   ))}
               </dl>

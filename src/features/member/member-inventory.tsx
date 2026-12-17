@@ -1,4 +1,5 @@
 "use client";
+import { LiveMemberInventory } from "./inventory/live-member-inventory";
 import { useSearch } from "@/features/shared/use-search";
 import { useRef, useState } from "react";
 import { Alert, App, Button, Checkbox } from "antd";
@@ -21,6 +22,14 @@ import {
   useMemberLibraryMutation,
 } from "./hooks/useMemberLibrary";
 export function MemberInventory() {
+  const scope = useQueryScope();
+  return scope.source === "live" ? (
+    <LiveMemberInventory key={scope.userId} />
+  ) : (
+    <MockMemberInventory />
+  );
+}
+function MockMemberInventory() {
   const { search, setSearch, term } = useSearch();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");

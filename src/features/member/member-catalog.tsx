@@ -1,4 +1,5 @@
 "use client";
+import { LiveMemberCatalog } from "./catalog/live-member-catalog";
 import { useSearch } from "@/features/shared/use-search";
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -20,6 +21,14 @@ import {
 } from "./hooks/useMemberLibrary";
 import type { MemberLoan, MemberTab } from "./member.types";
 export function MemberCatalog({ tab }: { tab: MemberTab }) {
+  const scope = useQueryScope();
+  return scope.source === "live" ? (
+    <LiveMemberCatalog key={`${scope.userId}:${tab}`} tab={tab} />
+  ) : (
+    <MockMemberCatalog tab={tab} />
+  );
+}
+function MockMemberCatalog({ tab }: { tab: MemberTab }) {
   const { search, setSearch, term } = useSearch();
   const [selected, setSelected] = useState<MemberLoan | null>(null);
   const [error, setError] = useState("");

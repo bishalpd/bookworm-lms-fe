@@ -30,9 +30,13 @@ export function StatCard({
 export function BorrowReturnPie({
   borrowed,
   returned,
+  borrowedLabel = "Total Borrowed Books",
+  showValues = false,
 }: {
   borrowed: number;
   returned: number;
+  borrowedLabel?: string;
+  showValues?: boolean;
 }) {
   const total = borrowed + returned;
   const fraction = total ? returned / total : 0;
@@ -61,11 +65,12 @@ export function BorrowReturnPie({
         <div>
           <p>
             <i className="borrowed-dot" />
-            Total Borrowed Books
+            {borrowedLabel}
+            {showValues && `: ${borrowed}`}
           </p>
           <p>
             <i className="returned-dot" />
-            Total Returned Books
+            Total Returned Books{showValues && `: ${returned}`}
           </p>
         </div>
       </div>

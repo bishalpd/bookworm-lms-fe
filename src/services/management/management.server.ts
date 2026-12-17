@@ -1,3 +1,9 @@
+import {
+  bookBodySchema,
+  bookDetailSchema,
+  bookListSchema,
+  lookupSchema,
+} from "@/features/books/books.contracts";
 import "server-only";
 import { z } from "zod";
 import { serverHttp } from "@/lib/http/server-client";
@@ -19,11 +25,12 @@ import {
 import { userResponseSchema } from "@/features/auth/auth.schema";
 export async function managementRoute(
   request: Request,
-  module: "users" | "branches",
+  module: "users" | "branches" | "books" | "authors" | "categories",
   rawId?: string,
 ) {
   try {
     const method = request.method;
+    const lookup = module === "authors" || module === "categories";
     if (
       method !== "GET" &&
       (request.headers.get("origin") !==
@@ -43,11 +50,18 @@ export async function managementRoute(
         : z.coerce.number().int().positive().max(2147483647).parse(rawId);
     const http = await serverHttp();
     const path = `/api/v1/${module}${id === undefined ? "" : `/${id}`}`;
-    const detail = module === "users" ? userDetailSchema : branchResponseSchema;
+    const detail =
+      module === "users"
+        ? userDetailSchema
+        : module === "books"
+          ? bookDetailSchema
+          : lookup
+            ? lookupSchema
+            : branchResponseSchema;
     if (method === "GET" && id === undefined) {
       const search = z
         .string()
-        .max(100)
+        .max(module === "books" ? 255 : 100)
         .parse(new URL(request.url).searchParams.get("search") ?? "");
       const params = {
         search,
@@ -68,7 +82,13 @@ export async function managementRoute(
       };
       const schema = apiResponseSchema(
         pageSchema(
-          module === "users" ? userResponseSchema : branchResponseSchema,
+          module === "users"
+            ? userResponseSchema
+            : module === "books"
+              ? bookListSchema
+              : lookup
+                ? lookupSchema
+                : branchResponseSchema,
         ),
       );
       const first = requireResponseData(
@@ -109,7 +129,9 @@ export async function managementRoute(
             ? createUserSchema.strict()
             : updateUserSchema.strict()
           ).parse(body)
-        : branchBodySchema.parse(body);
+        : module === "books"
+          ? bookBodySchema.parse(body)
+          : branchBodySchema.parse(body);
     const options = {
       schema: apiResponseSchema(detail),
       signal: request.signal,

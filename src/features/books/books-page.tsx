@@ -1,4 +1,6 @@
 "use client";
+import { LiveBooksPage } from "./live-books-page";
+import { useQueryScope } from "@/providers/QueryProvider";
 import { z } from "zod";
 import { ManagementScreen } from "@/features/shared/management-screen";
 import { useBooks } from "./hooks/useBooks";
@@ -20,6 +22,10 @@ export const bookSchema = z.object({
   description: required("Description").max(2000),
 });
 export function BooksPage() {
+  const scope = useQueryScope();
+  return scope.source === "live" ? <LiveBooksPage /> : <MockBooksPage />;
+}
+function MockBooksPage() {
   const { query, mutation } = useBooks();
   return (
     <ManagementScreen

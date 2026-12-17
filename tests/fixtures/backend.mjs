@@ -1,4 +1,8 @@
 // Isolated auth-contract fixture. Never uses real FastAPI credentials or records.
+import { handleMemberDashboard } from "./member-dashboard.mjs";
+import { handleMemberCatalog } from "./member-catalog.mjs";
+import { handleMemberInventory } from "./member-inventory.mjs";
+import { handleBooks } from "./books.mjs";
 import { createServer } from "node:http";
 import { fixtureToken, verifyFixtureToken } from "./tokens.ts";
 const users = new Map([
@@ -184,6 +188,10 @@ const server = createServer(async (request, response) => {
     });
     return;
   }
+  if (handleMemberDashboard(request, send)) return;
+  if (await handleMemberCatalog(request, send)) return;
+  if (await handleMemberInventory(request, send)) return;
+  if (await handleBooks(request, send)) return;
   const managementUrl = new URL(request.url, "http://127.0.0.1:8101");
   const route = managementUrl.pathname.match(
     /^\/api\/v1\/(users|branches)(?:\/(\d+))?$/,
